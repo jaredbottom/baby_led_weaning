@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Settings — BLW Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Settings</h1>
+</div>
+
+{% if saved %}
+<div class="alert alert-success d-flex align-items-center gap-2 mb-3">
+  <i class="bi bi-check-circle-fill"></i> Settings saved!
+</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('settings') }}">
+  <div class="card mb-3">
+    <div class="card-body">
+      <h6 class="card-title fw-bold mb-3"><i class="bi bi-person-fill me-2 text-primary"></i>Baby Profile</h6>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Baby's name</label>
+        <input type="text" name="name" class="form-control"
+               value="{{ baby.name or '' }}" placeholder="e.g. Oliver" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Birthday</label>
+        <input type="date" name="birthdate" class="form-control"
+               value="{{ baby.birthdate or '' }}">
+        {% if age %}
+        <div class="form-text text-success">
+          <i class="bi bi-cake2 me-1"></i>
+          {{ age.months }} months old ({{ age.weeks }} weeks)
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Feeding type</label>
+        <select name="feeding_type" class="form-select">
+          <option value="breastfed"   {% if baby.feeding_type == 'breastfed'   %}selected{% endif %}>Breastfed</option>
+          <option value="formula"     {% if baby.feeding_type == 'formula'     %}selected{% endif %}>Formula-fed</option>
+          <option value="combination" {% if baby.feeding_type == 'combination' %}selected{% endif %}>Combination</option>
+        </select>
+        {% if baby.feeding_type == 'breastfed' or not baby.feeding_type %}
+        <div class="form-text">
+          <i class="bi bi-info-circle me-1"></i>
+          Breastfed babies need <strong>400 IU vitamin D daily</strong> — breast milk alone doesn't provide enough (AAP).
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Solids start date</label>
+        <input type="date" name="solids_start_date" class="form-control"
+               value="{{ baby.solids_start_date or '' }}">
+        <div class="form-text">When you first offered solid foods.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-grid mb-4">
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check-circle-fill me-1"></i>Save Settings
+    </button>
+  </div>
+</form>
+
+<!-- Science reference card -->
+<div class="card card-soft mb-3">
+  <div class="card-body">
+    <h6 class="fw-bold mb-2"><i class="bi bi-book-fill me-2 text-primary"></i>Evidence-Based Guidelines</h6>
+    <ul class="list-unstyled mb-0 small text-muted">
+      <li class="mb-1">🥜 <strong>LEAP Trial (NEJM, 2015):</strong> Early &amp; regular peanut exposure reduces allergy by 81%.</li>
+      <li class="mb-1">📅 <strong>AAP (2024):</strong> Introduce all Big 9 allergens by 12 months, starting at 4–6 months.</li>
+      <li class="mb-1">🔁 <strong>Ongoing exposure:</strong> 2–3× per week per allergen — introduction alone isn't enough.</li>
+      <li class="mb-1">🩸 <strong>BLISS protocol:</strong> Include iron-rich food at every meal (BLW babies get ~59% less iron).</li>
+      <li class="mb-1">💊 <strong>Vitamin D:</strong> 400 IU/day for all breastfed babies from birth (AAP).</li>
+      <li class="mb-1">🌱 <strong>Sesame:</strong> Added as the 9th major U.S. allergen in January 2023 (FASTER Act).</li>
+      <li class="mb-1">⏱️ <strong>New foods:</strong> Wait 1–2 days between new single-ingredient foods to identify reactions.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Texture guide -->
+<div class="card card-soft mb-5">
+  <div class="card-body">
+    <h6 class="fw-bold mb-2"><i class="bi bi-layers-fill me-2 text-info"></i>Texture Progression Guide</h6>
+    <div class="texture-guide">
+      <div class="texture-stage">
+        <span class="texture-stage-num">1</span>
+        <div>
+          <div class="fw-semibold">Smooth Puree</div>
+          <div class="text-muted small">~6 months — silky smooth, no lumps</div>
+        </div>
+      </div>
+      <div class="texture-stage">
+        <span class="texture-stage-num">2</span>
+        <div>
+          <div class="fw-semibold">Thick Mash / Lumpy</div>
+          <div class="text-muted small">~7–8 months — mashed with soft lumps</div>
+        </div>
+      </div>
+      <div class="texture-stage">
+        <span class="texture-stage-num">3</span>
+        <div>
+          <div class="fw-semibold">Soft Finger Foods</div>
+          <div class="text-muted small">~8–10 months — soft strips, can be picked up</div>
+        </div>
+      </div>
+      <div class="texture-stage">
+        <span class="texture-stage-num">4</span>
+        <div>
+          <div class="fw-semibold">Soft Family Foods</div>
+          <div class="text-muted small">~10–12 months — most soft family meals</div>
+        </div>
+      </div>
+    </div>
+    <div class="alert alert-warning alert-sm mt-3 mb-0 small">
+      <i class="bi bi-exclamation-triangle-fill me-1"></i>
+      <strong>Choking hazards to avoid:</strong> whole grapes, whole nuts, raw hard vegetables,
+      large chunks of meat, popcorn, hard candy.
+    </div>
+  </div>
+</div>
+
+{% endblock %}

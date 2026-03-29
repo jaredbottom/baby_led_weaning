@@ -1,0 +1,573 @@
+/* ─── Variables ──────────────────────────────────────────────── */
+:root {
+  --bg:           #F0F4F8;
+  --card:         #FFFFFF;
+  --primary:      #5B6EF5;
+  --primary-soft: #EEF0FE;
+  --success:      #22C55E;
+  --success-soft: #DCFCE7;
+  --warning:      #F59E0B;
+  --warning-soft: #FEF3C7;
+  --danger:       #EF4444;
+  --danger-soft:  #FEE2E2;
+  --muted:        #94A3B8;
+  --text:         #1E293B;
+  --text-soft:    #64748B;
+  --border:       #E2E8F0;
+  --sidebar-w:    220px;
+  --bottom-nav-h: 64px;
+  --radius:       12px;
+  --radius-sm:    8px;
+  --shadow:       0 1px 4px rgba(0,0,0,.07), 0 2px 12px rgba(0,0,0,.05);
+}
+
+/* ─── Base ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Layout ─────────────────────────────────────────────────── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  flex-direction: column;
+  z-index: 100;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 18px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo  { font-size: 1.6rem; }
+.sidebar-title { font-weight: 700; font-size: 1rem; color: var(--text); }
+
+.sidebar-baby {
+  padding: 10px 18px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-baby-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--primary);
+}
+
+.sidebar-nav { list-style: none; margin: 8px 0 0; padding: 0; flex: 1; }
+.sidebar-nav li { margin: 2px 8px; }
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-soft);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background .15s, color .15s;
+}
+.sidebar-link:hover  { background: var(--bg); color: var(--text); }
+.sidebar-link.active { background: var(--primary-soft); color: var(--primary); }
+.sidebar-link i { font-size: 1rem; }
+
+.sidebar-footer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.main-content {
+  padding: 20px 16px calc(var(--bottom-nav-h) + 16px);
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .main-content {
+    margin-left: var(--sidebar-w);
+    padding: 28px 28px 40px;
+    max-width: calc(var(--sidebar-w) + 680px);
+  }
+}
+
+/* ─── Bottom Nav ─────────────────────────────────────────────── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--bottom-nav-h);
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 500;
+  flex: 1;
+  padding: 6px 4px;
+  transition: color .15s;
+}
+.bottom-nav-item i       { font-size: 1.3rem; }
+.bottom-nav-item.active  { color: var(--primary); }
+.bottom-nav-primary      { color: var(--primary); }
+
+/* ─── Page Header ────────────────────────────────────────────── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.page-title    { font-size: 1.45rem; font-weight: 700; margin: 0; line-height: 1.2; }
+.page-subtitle { font-size: 0.85rem; color: var(--text-soft); margin-top: 2px; }
+.age-badge {
+  display: inline-block;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.btn-log-fab {
+  white-space: nowrap;
+  border-radius: 20px;
+  font-weight: 600;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+}
+
+/* ─── Section label ──────────────────────────────────────────── */
+.section-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  margin: 18px 0 8px;
+}
+
+/* ─── Cards ──────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card-soft {
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* ─── Allergen Alert Chips ───────────────────────────────────── */
+.alert-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.alert-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  text-decoration: none;
+  font-size: 0.83rem;
+  font-weight: 600;
+  transition: opacity .15s;
+}
+.alert-chip:hover { opacity: .8; }
+.alert-chip-emoji { font-size: 1rem; }
+.alert-chip-name  { color: inherit; }
+.alert-chip-days  { font-size: 0.72rem; font-weight: 500; opacity: .8; }
+.alert-chip-overdue {
+  background: var(--danger-soft);
+  color: #B91C1C;
+  border: 1px solid #FECACA;
+}
+.alert-chip-soon {
+  background: var(--warning-soft);
+  color: #92400E;
+  border: 1px solid #FDE68A;
+}
+
+/* ─── Status Grid ────────────────────────────────────────────── */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.status-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 10px;
+  text-align: center;
+  cursor: default;
+  transition: border-color .2s, background .2s;
+}
+.status-card-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+  text-align: center;
+}
+.status-card-done    { background: var(--success-soft); border-color: #86EFAC; }
+.status-card-warn    { background: var(--warning-soft); border-color: #FDE68A; }
+.status-card-danger  { background: var(--danger-soft);  border-color: #FECACA; }
+.status-icon  { font-size: 1.5rem; }
+.status-label { font-size: 0.8rem; font-weight: 600; margin-top: 4px; }
+.status-sub   { font-size: 0.72rem; color: var(--text-soft); margin-top: 2px; }
+
+/* ─── Allergen Grid (dashboard) ──────────────────────────────── */
+.allergen-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.allergen-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 6px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: opacity .15s;
+  text-align: center;
+}
+.allergen-chip:hover { opacity: .8; }
+.allergen-chip-emoji { font-size: 1.3rem; }
+.allergen-chip-name  { color: var(--text); font-size: 0.72rem; }
+.allergen-chip-days  { font-size: 0.65rem; font-weight: 500; }
+
+.allergen-on_track      { background: var(--success-soft); border-color: #86EFAC; }
+.allergen-on_track .allergen-chip-days { color: #166534; }
+.allergen-due_soon      { background: var(--warning-soft); border-color: #FDE68A; }
+.allergen-due_soon .allergen-chip-days { color: #92400E; }
+.allergen-overdue       { background: var(--danger-soft);  border-color: #FECACA; }
+.allergen-overdue .allergen-chip-days  { color: #991B1B; }
+.allergen-not_introduced { background: #F1F5F9; border-color: #CBD5E1; }
+.allergen-not_introduced .allergen-chip-name { color: var(--muted); }
+.allergen-not_introduced .allergen-chip-days { color: var(--muted); }
+
+/* Legend */
+.legend { font-size: 0.72rem; color: var(--text-soft); flex-wrap: wrap; margin-bottom: 0; }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.dot-on_track       { background: var(--success); }
+.dot-due_soon       { background: var(--warning); }
+.dot-overdue        { background: var(--danger); }
+.dot-not_introduced { background: #CBD5E1; }
+
+/* ─── Meal Cards ─────────────────────────────────────────────── */
+.meal-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.meal-card-reaction { border-left: 3px solid var(--danger); }
+.meal-card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.meal-time-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+.meal-foods {
+  font-weight: 500;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+.meal-allergens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.allergen-tag {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+.meal-meta, .meal-notes { margin-top: 4px; }
+
+.btn-ghost {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 4px 6px;
+}
+.btn-ghost:hover { color: var(--danger); }
+
+/* ─── Empty state ────────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-soft);
+}
+.empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+/* ─── Allergen Detail Cards ──────────────────────────────────── */
+.allergen-detail-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.allergen-detail-on_track      { border-left: 4px solid var(--success); }
+.allergen-detail-due_soon      { border-left: 4px solid var(--warning); }
+.allergen-detail-overdue       { border-left: 4px solid var(--danger); }
+.allergen-detail-not_introduced { border-left: 4px solid #CBD5E1; }
+
+.allergen-detail-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.allergen-detail-emoji { font-size: 1.8rem; line-height: 1; }
+.allergen-detail-title { flex: 1; }
+.allergen-detail-name  { font-size: 1rem; font-weight: 700; }
+.allergen-detail-desc  { font-size: 0.8rem; }
+
+.allergen-status-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.allergen-status-on_track       { background: var(--success-soft); color: #166534; }
+.allergen-status-due_soon       { background: var(--warning-soft); color: #92400E; }
+.allergen-status-overdue        { background: var(--danger-soft);  color: #991B1B; }
+.allergen-status-not_introduced { background: #F1F5F9; color: var(--muted); }
+
+.allergen-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.stat-item  { text-align: center; }
+.stat-value { font-size: 0.95rem; font-weight: 700; }
+.stat-label { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+
+/* Weekly bar chart */
+.weekly-chart { font-size: 0.75rem; }
+.weekly-chart-label { color: var(--muted); font-size: 0.7rem; margin-bottom: 4px; }
+.weekly-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 68px;
+  position: relative;
+}
+.weekly-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+.weekly-bar-wrap {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+}
+.weekly-bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  transition: height .3s;
+}
+.weekly-bar-on_track       { background: var(--success); }
+.weekly-bar-due_soon       { background: var(--warning); }
+.weekly-bar-overdue        { background: var(--danger); }
+.weekly-bar-not_introduced { background: #CBD5E1; }
+.weekly-bar-label { font-size: 0.6rem; color: var(--muted); text-align: center; white-space: nowrap; }
+
+.weekly-bar-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 40px;
+}
+.target-line {
+  width: 100%;
+  border-top: 2px dashed var(--muted);
+  position: relative;
+  top: -40px; /* 2× per week baseline visual */
+}
+.target-label { font-size: 0.6rem; color: var(--muted); margin-top: -12px; }
+
+/* Reactions log */
+.reactions-log { background: #FFF5F5; border-radius: var(--radius-sm); padding: 10px 12px; }
+.reactions-log-title { margin-bottom: 6px; }
+.reaction-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  padding: 4px 0;
+  border-bottom: 1px solid #FED7D7;
+}
+.reaction-item:last-child { border-bottom: none; }
+.reaction-date  { font-weight: 600; color: var(--text); }
+.reaction-food  { flex: 1; min-width: 80px; }
+
+.severity-mild     { background: var(--warning-soft); color: #92400E; font-size: 0.7rem; }
+.severity-moderate { background: #FED7D7; color: #991B1B; font-size: 0.7rem; }
+.severity-severe   { background: var(--danger-soft); color: #7F1D1D; font-size: 0.7rem; }
+.severity-anaphylaxis { background: var(--danger); color: #fff; font-size: 0.7rem; }
+
+.allergen-detail-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ─── Milestone Badge ────────────────────────────────────────── */
+.milestone-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.milestone-badge i { font-size: 1.2rem; }
+
+/* ─── History ────────────────────────────────────────────────── */
+.history-day-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+.history-day-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.meal-card-history { margin-bottom: 8px; }
+
+/* ─── Log Form ───────────────────────────────────────────────── */
+.allergen-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+@media (min-width: 480px) {
+  .allergen-toggle-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.allergen-toggle-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  line-height: 1.2;
+}
+.btn-check:checked + .allergen-toggle-btn {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* ─── Settings ───────────────────────────────────────────────── */
+.texture-guide { display: flex; flex-direction: column; gap: 10px; }
+.texture-stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.texture-stage-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ─── Utilities ──────────────────────────────────────────────── */
+.alert-sm { font-size: 0.85rem; padding: 10px 12px; }
+
+.alert-success { background: var(--success-soft); border-color: #86EFAC; color: #166534; }
+.alert-warning { background: var(--warning-soft); border-color: #FDE68A; color: #92400E; }
+.alert-info    { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+.alert-danger  { background: var(--danger-soft);  border-color: #FECACA; color: #991B1B; }

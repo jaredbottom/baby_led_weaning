@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}History — BLW Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Food History</h1>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="GET" action="{{ url_for('history') }}" class="row g-2 align-items-end">
+      <div class="col-6 col-md-4">
+        <label class="form-label small fw-semibold mb-1">Filter by allergen</label>
+        <select name="allergen" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All foods</option>
+          {% for a in allergens %}
+          <option value="{{ a.name }}" {% if filter_allergen == a.name %}selected{% endif %}>
+            {{ a.emoji }} {{ a.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label small fw-semibold mb-1">Filter by date</label>
+        <input type="date" name="date" class="form-control form-control-sm"
+               value="{{ filter_date }}" onchange="this.form.submit()">
+      </div>
+      {% if filter_allergen or filter_date %}
+      <div class="col-auto">
+        <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-x-circle me-1"></i>Clear
+        </a>
+      </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+{% if grouped_entries %}
+  {% for day, entries in grouped_entries.items() | sort(reverse=True) %}
+  <div class="history-day-header">
+    <span class="history-day-label">{{ format_date(day) }}</span>
+    <span class="history-day-date text-muted small">{{ day }}</span>
+  </div>
+
+  {% for entry in entries %}
+  <div class="meal-card meal-card-history {% if entry.reaction_count %}meal-card-reaction{% endif %}">
+    <div class="meal-card-header">
+      <span class="meal-time-badge">{{ entry.meal_time | title if entry.meal_time else 'Meal' }}</span>
+      {% if entry.has_iron_rich %}
+        <span class="badge bg-success-subtle text-success-emphasis ms-1">🩸 Iron</span>
+      {% endif %}
+      {% if entry.reaction_count %}
+        <span class="badge bg-danger-subtle text-danger-emphasis ms-1">
+          <i class="bi bi-exclamation-triangle-fill"></i> Reaction
+        </span>
+      {% endif %}
+      <button class="btn btn-sm btn-ghost ms-auto delete-btn"
+              onclick="deleteEntry({{ entry.id }}, this)" title="Delete">
+        <i class="bi bi-trash3"></i>
+      </button>
+    </div>
+
+    <div class="meal-foods">{{ entry.foods }}</div>
+
+    {% if entry.allergen_names %}
+    <div class="meal-allergens">
+      {% for name in entry.allergen_names.split(',') %}
+      <span class="allergen-tag">{{ name.strip() }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if entry.texture_stage %}
+    <div class="meal-meta text-muted small">
+      Texture: {{ {
+        'puree':       'Stage 1 — Puree',
+        'mash':        'Stage 2 — Mash',
+        'soft_finger': 'Stage 3 — Soft Finger',
+        'family':      'Stage 4 — Family'
+      }.get(entry.texture_stage, entry.texture_stage) }}
+    </div>
+    {% endif %}
+
+    {% if entry.notes %}
+    <div class="meal-notes text-muted small fst-italic">{{ entry.notes }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endfor %}
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📋</div>
+  <div>No meals found{% if filter_allergen %} for {{ filter_allergen }}{% endif %}{% if filter_date %} on {{ filter_date }}{% endif %}.</div>
+  <a href="{{ url_for('log_food') }}" class="btn btn-primary mt-2">Log First Meal</a>
+</div>
+{% endif %}
+
+<div class="pb-5"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function deleteEntry(id, btn) {
+  if (!confirm('Delete this meal entry?')) return;
+  fetch('/api/delete-entry/' + id, {method: 'POST'})
+    .then(r => r.json())
+    .then(() => btn.closest('.meal-card').remove());
+}
+</script>
+{% endblock %}

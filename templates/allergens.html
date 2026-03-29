@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Allergens — BLW Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Allergen Tracker</h1>
+    <div class="page-subtitle">Big 9 — target 2–3× per week each</div>
+  </div>
+  {% if days_until_12m is not none %}
+  <div class="milestone-badge">
+    <i class="bi bi-calendar-event"></i>
+    <div>
+      <div class="fw-semibold">{{ days_until_12m }}d</div>
+      <div class="small">to 12mo</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Summary row -->
+<div class="status-grid mb-4">
+  {% set introduced = allergen_status | selectattr('status', 'ne', 'not_introduced') | list %}
+  {% set on_track   = allergen_status | selectattr('status', 'eq', 'on_track')       | list %}
+  {% set overdue    = allergen_status | selectattr('status', 'eq', 'overdue')         | list %}
+
+  <div class="status-card {% if overdue %}status-card-warn{% endif %}">
+    <div class="status-icon">🛡️</div>
+    <div class="status-label">Introduced</div>
+    <div class="status-sub">{{ introduced|length }} / {{ allergen_status|length }}</div>
+  </div>
+  <div class="status-card {% if on_track %}status-card-done{% endif %}">
+    <div class="status-icon">✅</div>
+    <div class="status-label">On Track</div>
+    <div class="status-sub">{{ on_track|length }} allergens</div>
+  </div>
+  <div class="status-card {% if overdue %}status-card-danger{% endif %}">
+    <div class="status-icon">⏰</div>
+    <div class="status-label">Overdue</div>
+    <div class="status-sub">{{ overdue|length }} allergens</div>
+  </div>
+</div>
+
+<!-- Per-allergen cards -->
+{% for a in allergen_status %}
+<div class="allergen-detail-card allergen-detail-{{ a.status }} mb-3">
+
+  <div class="allergen-detail-header">
+    <span class="allergen-detail-emoji">{{ a.emoji }}</span>
+    <div class="allergen-detail-title">
+      <div class="allergen-detail-name">{{ a.name }}</div>
+      <div class="allergen-detail-desc text-muted small">{{ a.description }}</div>
+    </div>
+    <span class="allergen-status-pill allergen-status-{{ a.status }}">
+      {% if a.status == 'on_track' %}✅ On track
+      {% elif a.status == 'due_soon' %}🟡 Due soon
+      {% elif a.status == 'overdue' %}🔴 Overdue
+      {% else %}⚪ Not introduced
+      {% endif %}
+    </span>
+  </div>
+
+  <div class="allergen-detail-stats">
+    <div class="stat-item">
+      <div class="stat-value">
+        {% if a.first_exposure %}{{ format_date(a.first_exposure) }}{% else %}—{% endif %}
+      </div>
+      <div class="stat-label">First given</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">
+        {% if a.last_exposure %}
+          {% if a.days_since == 0 %}Today
+          {% elif a.days_since == 1 %}Yesterday
+          {% else %}{{ a.days_since }}d ago{% endif %}
+        {% else %}—{% endif %}
+      </div>
+      <div class="stat-label">Last given</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">{{ a.total_exposures }}</div>
+      <div class="stat-label">Total times</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value {% if a.reaction_count %}text-danger{% endif %}">{{ a.reaction_count }}</div>
+      <div class="stat-label">Reactions</div>
+    </div>
+  </div>
+
+  <!-- 4-week bar chart -->
+  {% if a.total_exposures > 0 %}
+  <div class="weekly-chart mt-2">
+    <div class="weekly-chart-label">Last 4 weeks</div>
+    <div class="weekly-bars">
+      {% for count in a.weekly_counts %}
+      <div class="weekly-bar-col">
+        <div class="weekly-bar-wrap">
+          <div class="weekly-bar weekly-bar-{{ a.status }}"
+               style="height: {{ [count * 20, 60]|min }}px; min-height: {{ '4px' if count > 0 else '0' }};"
+               title="{{ count }} time{{ 's' if count != 1 }}"></div>
+        </div>
+        <div class="weekly-bar-label">
+          {% if loop.index == 1 %}This wk{% elif loop.index == 2 %}1wk ago{% elif loop.index == 3 %}2wk ago{% else %}3wk ago{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      <div class="weekly-bar-target">
+        <div class="target-line" title="Target: 2–3× per week"></div>
+        <div class="target-label">target</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Reactions log -->
+  {% if a.reactions %}
+  <div class="reactions-log mt-2">
+    <div class="reactions-log-title text-danger fw-semibold small">
+      <i class="bi bi-exclamation-triangle-fill me-1"></i>Logged Reactions
+    </div>
+    {% for r in a.reactions %}
+    <div class="reaction-item">
+      <span class="reaction-date">{{ format_date(r.date) }}</span>
+      <span class="reaction-food text-muted small">{{ r.foods }}</span>
+      {% if r.severity %}<span class="badge severity-{{ r.severity }}">{{ r.severity }}</span>{% endif %}
+      {% if r.reaction_types %}
+        {% set types = r.reaction_types | tojson | replace('"','') | replace('[','') | replace(']','') %}
+        <span class="reaction-types small text-muted">{{ types }}</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Quick log button -->
+  <div class="allergen-detail-footer">
+    <a href="{{ url_for('log_food') }}" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-plus-circle me-1"></i>Log exposure
+    </a>
+    {% if a.status == 'not_introduced' and days_until_12m is not none %}
+    <span class="text-muted small ms-2">
+      <i class="bi bi-info-circle me-1"></i>Introduce before 12 months ({{ days_until_12m }} days)
+    </span>
+    {% endif %}
+  </div>
+
+</div>
+{% endfor %}
+
+<!-- Science note -->
+<div class="card card-soft mt-3 mb-5">
+  <div class="card-body py-2 px-3 text-muted small">
+    <strong>📚 Why 2–3× per week?</strong> The LEAP trial (NEJM 2015) showed that
+    <em>ongoing regular exposure</em> — not just introduction — prevents allergy.
+    Introducing once without maintaining re-exposure does not confer protection.
+    The AAP (2024) recommends introducing all Big 9 allergens by 12 months.
+    Sesame was added as the 9th major allergen in the U.S. in 2023.
+  </div>
+</div>
+
+{% endblock %}

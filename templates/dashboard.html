@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — BLW Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">
+      {% if baby and baby.name %}{{ baby.name }}{% else %}BLW Tracker{% endif %}
+      {% if age %}<span class="age-badge">{{ age.months }}mo</span>{% endif %}
+    </h1>
+    <div class="page-subtitle">{{ today.strftime('%A, %B %-d, %Y') }}</div>
+  </div>
+  <a href="{{ url_for('log_food') }}" class="btn btn-primary btn-log-fab d-md-inline-flex">
+    <i class="bi bi-plus-lg"></i> Log Meal
+  </a>
+</div>
+
+<!-- ── Allergen Alerts ─────────────────────────────────────── -->
+{% if overdue or due_soon %}
+<div class="section-label">⚠️ Allergen Reminders</div>
+<div class="alert-grid">
+  {% for a in overdue %}
+  <a href="{{ url_for('allergens_page') }}" class="alert-chip alert-chip-overdue">
+    <span class="alert-chip-emoji">{{ a.emoji }}</span>
+    <span class="alert-chip-name">{{ a.name }}</span>
+    <span class="alert-chip-days">{{ a.days_since }}d ago</span>
+  </a>
+  {% endfor %}
+  {% for a in due_soon %}
+  <a href="{{ url_for('allergens_page') }}" class="alert-chip alert-chip-soon">
+    <span class="alert-chip-emoji">{{ a.emoji }}</span>
+    <span class="alert-chip-name">{{ a.name }}</span>
+    <span class="alert-chip-days">{{ a.days_since }}d ago</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not_introduced and days_until_12m is not none %}
+<div class="card card-soft mb-3">
+  <div class="card-body py-2 px-3">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-calendar-check text-primary"></i>
+      <div>
+        <strong>{{ not_introduced|length }} allergen{{ 's' if not_introduced|length != 1 }} not yet introduced</strong>
+        <div class="text-muted small">{{ days_until_12m }} days until 12-month milestone</div>
+      </div>
+      <a href="{{ url_for('allergens_page') }}" class="btn btn-sm btn-outline-primary ms-auto">View</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Today's Status ─────────────────────────────────────── -->
+<div class="section-label">Today's Status</div>
+<div class="status-grid">
+
+  <!-- Vitamin D -->
+  <div class="status-card {% if today_supp and today_supp.vitamin_d %}status-card-done{% endif %}" id="vitd-card">
+    <button class="status-card-btn" id="vitd-btn" onclick="toggleVitD(this)">
+      <span class="status-icon">{% if today_supp and today_supp.vitamin_d %}✅{% else %}💊{% endif %}</span>
+      <span class="status-label">Vitamin D</span>
+      <span class="status-sub">{% if today_supp and today_supp.vitamin_d %}400 IU given{% else %}Tap to mark{% endif %}</span>
+    </button>
+  </div>
+
+  <!-- Iron -->
+  <div class="status-card {% if iron_today %}status-card-done{% endif %}">
+    <div class="status-icon">{% if iron_today %}✅{% else %}🩸{% endif %}</div>
+    <div class="status-label">Iron-Rich Food</div>
+    <div class="status-sub">{% if iron_today %}Yes — great!{% else %}Not yet today{% endif %}</div>
+  </div>
+
+  <!-- Meals -->
+  <div class="status-card">
+    <div class="status-icon">🍽️</div>
+    <div class="status-label">Meals Logged</div>
+    <div class="status-sub">{{ today_entries|length }} meal{{ 's' if today_entries|length != 1 }}</div>
+  </div>
+
+</div>
+
+<!-- New food caution -->
+{% if recent_new_foods %}
+<div class="alert alert-info alert-sm d-flex align-items-start gap-2 mb-3">
+  <i class="bi bi-info-circle-fill mt-1"></i>
+  <div>
+    <strong>Recent new foods:</strong>
+    {% for f in recent_new_foods %}
+      <span class="badge bg-primary-subtle text-primary-emphasis me-1">{{ f.food_name }} ({{ format_date(f.date) }})</span>
+    {% endfor %}
+    <div class="small mt-1">Wait 1–2 days between introducing each new single-ingredient food so you can identify reactions.</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Big 9 Status Grid ──────────────────────────────────── -->
+<div class="section-label">Allergen Status — Big 9</div>
+<div class="allergen-grid">
+  {% for a in allergen_status %}
+  <a href="{{ url_for('allergens_page') }}" class="allergen-chip allergen-{{ a.status }}">
+    <span class="allergen-chip-emoji">{{ a.emoji }}</span>
+    <span class="allergen-chip-name">{{ a.name }}</span>
+    {% if a.days_since is not none %}
+    <span class="allergen-chip-days">{{ a.days_since }}d</span>
+    {% else %}
+    <span class="allergen-chip-days">new</span>
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+<div class="legend d-flex gap-3 mb-4">
+  <span class="legend-item"><span class="dot dot-on_track"></span> On track (≤3d)</span>
+  <span class="legend-item"><span class="dot dot-due_soon"></span> Due soon (4–6d)</span>
+  <span class="legend-item"><span class="dot dot-overdue"></span> Overdue (7d+)</span>
+  <span class="legend-item"><span class="dot dot-not_introduced"></span> Not intro'd</span>
+</div>
+
+<!-- ── Today's Meals ─────────────────────────────────────── -->
+{% if today_entries %}
+<div class="section-label">Today's Meals</div>
+{% for entry in today_entries %}
+<div class="meal-card">
+  <div class="meal-card-header">
+    <span class="meal-time-badge">{{ entry.meal_time|title if entry.meal_time else 'Meal' }}</span>
+    {% if entry.has_iron_rich %}<span class="badge bg-success-subtle text-success-emphasis ms-1">🩸 Iron</span>{% endif %}
+    {% if entry.reaction_count %}<span class="badge bg-danger-subtle text-danger-emphasis ms-1">⚠️ Reaction</span>{% endif %}
+    <button class="btn btn-sm btn-ghost ms-auto delete-btn"
+            onclick="deleteEntry({{ entry.id }}, this)" title="Delete entry">
+      <i class="bi bi-trash3"></i>
+    </button>
+  </div>
+  <div class="meal-foods">{{ entry.foods }}</div>
+  {% if entry.allergen_names %}
+  <div class="meal-allergens">
+    {% for name in entry.allergen_names.split(',') %}
+    <span class="allergen-tag">{{ name.strip() }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if entry.texture_stage %}
+  <div class="meal-meta text-muted small">
+    Texture: {{ {'puree':'Stage 1 — Puree','mash':'Stage 2 — Mash','soft_finger':'Stage 3 — Soft Finger','family':'Stage 4 — Family'}[entry.texture_stage] or entry.texture_stage }}
+  </div>
+  {% endif %}
+  {% if entry.notes %}
+  <div class="meal-notes text-muted small">{{ entry.notes }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🍽️</div>
+  <div>No meals logged today yet.</div>
+  <a href="{{ url_for('log_food') }}" class="btn btn-primary mt-2">Log First Meal</a>
+</div>
+{% endif %}
+
+<!-- Setup prompt -->
+{% if not baby or not baby.birthdate %}
+<div class="alert alert-warning mt-3 d-flex align-items-center gap-2">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <div>Set your baby's birthday in <a href="{{ url_for('settings') }}">Settings</a> to unlock age-based milestones and allergen deadline tracking.</div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleVitD(btn) {
+  fetch('/api/vitamin-d', {method: 'POST'})
+    .then(r => r.json())
+    .then(data => {
+      const card = document.getElementById('vitd-card');
+      const icon = card.querySelector('.status-icon');
+      const sub  = card.querySelector('.status-sub');
+      if (data.vitamin_d) {
+        card.classList.add('status-card-done');
+        icon.textContent = '✅';
+        sub.textContent  = '400 IU given';
+      } else {
+        card.classList.remove('status-card-done');
+        icon.textContent = '💊';
+        sub.textContent  = 'Tap to mark';
+      }
+    });
+}
+
+function deleteEntry(id, btn) {
+  if (!confirm('Delete this meal entry?')) return;
+  fetch('/api/delete-entry/' + id, {method: 'POST'})
+    .then(r => r.json())
+    .then(() => btn.closest('.meal-card').remove());
+}
+</script>
+{% endblock %}
