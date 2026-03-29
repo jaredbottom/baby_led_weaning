@@ -63,6 +63,12 @@ db.sqlite3-journal
 
 # Flask stuff:
 instance/
+
+# SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 .webassets-cache
 
 # Scrapy stuff:
